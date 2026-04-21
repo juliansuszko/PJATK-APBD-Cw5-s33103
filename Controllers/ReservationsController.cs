@@ -46,6 +46,33 @@ public class ReservationsController : ControllerBase
     [HttpPost]
     public IActionResult AddReservation([FromBody] Reservation reservation)
     {
+        if (reservation.EndTime <= reservation.StartTime)
+        {
+            return BadRequest("Endtime cannot be before starttime");
+        }
+        
+        var room = DataStorage.Rooms.FirstOrDefault(r => r.Id == reservation.RoomId);
+        if (room == null)
+        {
+            return NotFound($"Room with ID {reservation.RoomId} does not exist");
+        }
+
+        if (!room.IsActive)
+        {
+            return BadRequest("Cannot reserve an inactive room");
+        }
+
+        bool hasConflict = DataStorage.Reservations.Any(r =>
+            r.RoomId == reservation.RoomId &&
+            r.Date == reservation.Date &&
+            r.StartTime < reservation.EndTime &&
+            r.EndTime > reservation.StartTime);
+
+        if (hasConflict)
+        {
+            return Conflict("The room is already reserved for this specified time");
+        }
+        
         reservation.Id = DataStorage.reservationsMaxId + 1;
         DataStorage.reservationsMaxId += 1;
         DataStorage.Reservations.Add(reservation);
@@ -79,6 +106,7 @@ public class ReservationsController : ControllerBase
         }
 
         bool hasConflict = DataStorage.Reservations.Any(r =>
+            r.Id != id &&
             r.RoomId == reservation.RoomId &&
             r.Date == reservation.Date &&
             r.StartTime < reservation.EndTime &&
