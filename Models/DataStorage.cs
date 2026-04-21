@@ -2,6 +2,10 @@ namespace PJATK_APBD_Cw5_s33103.Models;
 
 public class DataStorage
 {
+    public static int roomsMaxId = 5;
+    public static int reservationsMaxId = 5;
+    
+    
     public static List<Room> Rooms { get; set; } = new List<Room>
     {
         new Room(1, "Sala Wykładowa A", "A", 1, 50, true, true),
