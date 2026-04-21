@@ -95,7 +95,7 @@ public class RoomsController : ControllerBase
             return NotFound();
         }
         
-        bool hasReservations = DataStorage.Reservations.Any(r => r.Id == id);
+        bool hasReservations = DataStorage.Reservations.Any(r => r.RoomId == id);
         if (hasReservations)
         {
             return Conflict("This room has reservation");
