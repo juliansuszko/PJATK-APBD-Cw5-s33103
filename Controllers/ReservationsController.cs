@@ -76,7 +76,7 @@ public class ReservationsController : ControllerBase
         reservation.Id = DataStorage.reservationsMaxId + 1;
         DataStorage.reservationsMaxId += 1;
         DataStorage.Reservations.Add(reservation);
-        return Created($"api/reservations/{reservation.Id}", reservation);
+        return CreatedAtAction(nameof(GetById), new { id = reservation.Id }, reservation);
     }
 
     [HttpPut("{id:int}")]
