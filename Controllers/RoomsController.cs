@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices.ComTypes;
 using Microsoft.AspNetCore.Mvc;
 using PJATK_APBD_Cw5_s33103.Models;
 
@@ -34,7 +33,13 @@ public class RoomsController : ControllerBase
     [HttpGet("{id:int}")]
     public IActionResult GetById(int id)
     {
-        return Ok(DataStorage.Rooms.FirstOrDefault(room => room.Id == id));
+        var room = DataStorage.Rooms.FirstOrDefault(r => r.Id == id);
+        if (room == null)
+        {
+            return NotFound("Room not found");
+        }
+
+        return Ok(room);
     }
     
     [HttpGet("building/{buildingCode}")]
@@ -50,8 +55,9 @@ public class RoomsController : ControllerBase
     public IActionResult AddRoom([FromBody] Room room)
     {
         room.Id = DataStorage.roomsMaxId + 1;
+        DataStorage.roomsMaxId += 1;
         DataStorage.Rooms.Add(room);
-        return Ok();
+        return Created($"api/rooms/{room.Id}", room);
     }
 
     [HttpPut("{id:int}")]
@@ -76,8 +82,21 @@ public class RoomsController : ControllerBase
     [HttpDelete("{id:int}")]
     public IActionResult DeleteRoom([FromRoute] int id)
     {
-        DataStorage.Rooms.Remove(DataStorage.Rooms.FirstOrDefault(r => r.Id == id));
-        return Ok();
+        var room = DataStorage.Rooms.FirstOrDefault(r => r.Id == id);
+
+        if (room == null)
+        {
+            return NotFound();
+        }
+        
+        bool hasReservations = DataStorage.Reservations.Any(r => r.Id == id);
+        if (hasReservations)
+        {
+            return Conflict("This room has reservation");
+        }
+        
+        DataStorage.Rooms.Remove(room);
+        return NoContent();
     }
     
 }
