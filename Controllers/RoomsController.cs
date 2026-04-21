@@ -46,6 +46,11 @@ public class RoomsController : ControllerBase
     public IActionResult GetRoomsByBuildingCode([FromRoute] string buildingCode)
     {
         var filtered = DataStorage.Rooms.Where(room => room.BuildingCode == buildingCode);
+
+        if (!filtered.Any())
+        {
+            return NotFound("Rooms not found");
+        }
         
         
         return Ok(filtered);
@@ -57,7 +62,8 @@ public class RoomsController : ControllerBase
         room.Id = DataStorage.roomsMaxId + 1;
         DataStorage.roomsMaxId += 1;
         DataStorage.Rooms.Add(room);
-        return Created($"api/rooms/{room.Id}", room);
+        
+        return CreatedAtAction(nameof(GetById), new { id = room.Id }, room);
     }
 
     [HttpPut("{id:int}")]
